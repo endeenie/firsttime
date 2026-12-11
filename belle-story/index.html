@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Belle and the squirrel</title>
+<meta name="claude:search" content="A choose-your-path interactive story about Belle, a Vizsla dog who chases a squirrel, gets lost in the woods and tries to find her way home to her mum Gosia. The reader taps choices to branch the story and can find eight different endings. Soft woodland colours, large readable text, works on phones. Similar to a children's choose-your-own-adventure book.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one centred story card on a misty woodland ground; the card's top band changes colour with the mood of the scene. */
+:root{--bg:#e9eee0;--card:#fbfcf6;--ink:#1d2a21;--muted:#566557;--line:#cdd6c1;--rust:#b4501f;--rust-ink:#ffffff;--pine:#2d5a3d;--band:#cfe3c4;color-scheme:light;--display:"Young Serif",Georgia,serif;--body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121913;--card:#1a251d;--ink:#e8eddf;--muted:#9fb0a0;--line:#2f4034;--rust:#e0814f;--rust-ink:#1a1008;--pine:#8fc29c;--band:#26402f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121913;--card:#1a251d;--ink:#e8eddf;--muted:#9fb0a0;--line:#2f4034;--rust:#e0814f;--rust-ink:#1a1008;--pine:#8fc29c;--band:#26402f;color-scheme:dark}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:1.15rem;line-height:1.65}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:720px;margin:0 auto;padding:20px 16px 56px}
+header.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:8px 4px 16px}
+header.top h1{font-family:var(--display);font-weight:400;font-size:1.5rem;margin:0;line-height:1.2;text-wrap:balance}
+header.top p{margin:0;color:var(--muted);font-size:.95rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.band{height:110px;background:var(--band);position:relative;transition:background .6s;display:flex;align-items:flex-end;padding:0 24px}
+.band svg{width:100%;height:84px;display:block}
+.band .tree{fill:var(--pine);opacity:.55}
+.band .tree.near{opacity:.9}
+.body{padding:26px 24px 28px}
+.scene-title{font-family:var(--display);font-weight:400;font-size:1.65rem;line-height:1.25;margin:0 0 14px;text-wrap:balance}
+.scene-text p{margin:0 0 1em;max-width:65ch}
+.scene-text em{color:var(--rust);font-style:normal;font-weight:800}
+.choices{display:grid;gap:10px;margin-top:22px}
+.choice{font:inherit;font-weight:600;text-align:left;color:var(--ink);background:transparent;border:2px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;transition:border-color .15s,background .15s,transform .15s}
+.choice:hover{border-color:var(--rust);background:color-mix(in srgb,var(--rust) 8%,transparent)}
+.choice:active{transform:scale(.99)}
+.choice:focus-visible,.btn:focus-visible{outline:3px solid var(--pine);outline-offset:2px}
+.choice .key{flex:none;width:26px;height:26px;border-radius:50%;background:var(--rust);color:var(--rust-ink);font-size:.85rem;font-weight:800;display:grid;place-items:center;margin-top:1px}
+.end-badge{display:inline-block;background:var(--rust);color:var(--rust-ink);font-weight:800;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;padding:4px 12px;border-radius:99px;margin-bottom:12px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn{font:inherit;font-weight:800;border-radius:12px;padding:12px 20px;cursor:pointer;border:2px solid var(--rust);background:var(--rust);color:var(--rust-ink)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--rust)}
+.btn[disabled]{opacity:.4;cursor:default}
+.trail{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px;min-height:20px}
+.paw{width:18px;height:18px;fill:var(--rust);opacity:.8}
+footer.meta{margin-top:18px;padding:0 4px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:.95rem}
+.dots{display:flex;gap:6px}
+.dots i{width:12px;height:12px;border-radius:50%;border:2px solid var(--pine);display:block}
+.dots i.on{background:var(--pine)}
+.fade{animation:fade .45s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+[data-mood="calm"]{--band:#cfe3c4}
+[data-mood="chase"]{--band:#f3d9a6}
+[data-mood="lost"]{--band:#b8cbc6}
+[data-mood="dusk"]{--band:#e2b9a4}
+[data-mood="home"]{--band:#f1e0a8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) [data-mood="calm"]{--band:#26402f}:root:not([data-theme="light"]) [data-mood="chase"]{--band:#4a3d1f}:root:not([data-theme="light"]) [data-mood="lost"]{--band:#22363a}:root:not([data-theme="light"]) [data-mood="dusk"]{--band:#4a2e24}:root:not([data-theme="light"]) [data-mood="home"]{--band:#4a4220}}
+:root[data-theme="dark"] [data-mood="calm"]{--band:#26402f}:root[data-theme="dark"] [data-mood="chase"]{--band:#4a3d1f}:root[data-theme="dark"] [data-mood="lost"]{--band:#22363a}:root[data-theme="dark"] [data-mood="dusk"]{--band:#4a2e24}:root[data-theme="dark"] [data-mood="home"]{--band:#4a4220}
+@media (max-width:480px){.body{padding:22px 18px 24px}.band{padding:0 18px}.scene-title{font-size:1.45rem}body{font-size:1.08rem}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1>Belle and the squirrel</h1>
+    <p>A choose-your-path story</p>
+  </header>
+
+  <main class="card" id="card" data-mood="calm">
+    <div class="band" aria-hidden="true">
+      <svg viewBox="0 0 600 84" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+        <g class="tree"><path d="M20 84 L40 20 L60 84Z"/><path d="M90 84 L115 8 L140 84Z"/><path d="M200 84 L222 28 L244 84Z"/><path d="M330 84 L352 14 L374 84Z"/><path d="M430 84 L452 32 L474 84Z"/><path d="M520 84 L545 12 L570 84Z"/></g>
+        <g class="tree near"><path d="M150 84 L178 30 L206 84Z"/><path d="M260 84 L290 24 L320 84Z"/><path d="M380 84 L408 40 L436 84Z"/><path d="M480 84 L508 36 L536 84Z"/></g>
+      </svg>
+    </div>
+    <div class="body" id="body" aria-live="polite"></div>
+  </main>
+
+  <footer class="meta">
+    <span id="found">Endings found: 0 of 8</span>
+    <span class="dots" id="dots" aria-hidden="true"></span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var SCENES = {
+    start: {
+      mood: "calm",
+      title: "A bright morning at Hazel Wood",
+      text: [
+        "The leaves are crunchy and the air smells of wet bark. <em>Belle</em>, a Vizsla the colour of a copper kettle, trots down the woodland path with her nose in the breeze.",
+        "Gosia, her mum, is a few steps behind with a flask of tea.",
+        "Then Belle stops dead. On a fallen log, just ahead, sits a grey squirrel. It is holding an acorn. It is looking straight at her.",
+        "Every muscle in Belle's body goes quiver-still."
+      ],
+      choices: [
+        ["Chase it. Obviously.", "chase"],
+        ["Sit, and look back at Gosia", "sit"]
+      ]
+    },
+    sit: {
+      mood: "calm",
+      title: "A very good girl",
+      text: [
+        "Belle sits. It is the hardest thing she has ever done. Her tail sweeps the leaves like a small brush.",
+        "\"Good girl, Belle,\" says Gosia, and a tiny treat appears from her pocket. It tastes of chicken and victory.",
+        "But the squirrel is still there. It has put down the acorn. It is doing a little dance."
+      ],
+      choices: [
+        ["Chase it anyway", "chase"],
+        ["Look at Gosia and wait to be told", "endGood"]
+      ]
+    },
+    chase: {
+      mood: "chase",
+      title: "Zoom!",
+      text: [
+        "Belle is off. Bracken flicks past her ears. Twigs snap. The squirrel zigzags left, then right, then straight up a slope, tail flowing behind it like a grey flag.",
+        "Somewhere behind her, Gosia calls. It sounds quite far away, and quite a lot like a whistle. Belle is going far too fast to think about it.",
+        "Ahead, the path splits three ways."
+      ],
+      choices: [
+        ["Up the hill, after the squirrel", "hill"],
+        ["Splash through the stream", "stream"],
+        ["Skid to a stop and listen", "listen"]
+      ]
+    },
+    listen: {
+      mood: "calm",
+      title: "Ears up",
+      text: [
+        "Belle skids to a halt in a spray of leaves. Her ears lift like two little sails.",
+        "The wood is full of sounds: a woodpecker, a distant dog, the stream chuckling away. And underneath them, the two-note whistle she knows better than any other.",
+        "Gosia."
+      ],
+      choices: [
+        ["Run back towards the whistle", "endWhistle"],
+        ["Just one more squirrel first...", "hill"]
+      ]
+    },
+    hill: {
+      mood: "chase",
+      title: "The beech tree",
+      text: [
+        "Belle scrambles up the hill. The squirrel runs up the trunk of an enormous beech tree, turns round at the top and chatters at her as if she has said something rude.",
+        "Belle barks. The squirrel throws a beech nut at her. Then it hops to the next tree, and the next, and the next, and is gone.",
+        "Belle looks around. Every tree looks like every other tree. There is no path and no Gosia."
+      ],
+      choices: [
+        ["Follow the squirrel deeper into the trees", "lost"],
+        ["Stop. Put her nose down and sniff", "nose"]
+      ]
+    },
+    stream: {
+      mood: "chase",
+      title: "Splash",
+      text: [
+        "Belle hits the water at full speed. It is cold and wonderful. She bounds across, sending up sparkling fans of spray, and scrambles up the far bank.",
+        "The squirrel has vanished. But the bank is full of interesting things. There is a good stick, and next to it a patch of something gloriously, powerfully smelly."
+      ],
+      choices: [
+        ["Pick up the stick and follow the stream downhill", "stickPath"],
+        ["Roll in the smelly patch", "fox"],
+        ["Go back into the trees to look for the squirrel", "lost"]
+      ]
+    },
+    stickPath: {
+      mood: "calm",
+      title: "The footbridge",
+      text: [
+        "Belle trots along the stream with her stick held high. It is a very important stick and everyone should see it.",
+        "Round the bend there is a wooden footbridge. On it stands a woman in a red coat, with a small scruffy terrier called Biscuit. Biscuit is staring at Belle's stick with great interest."
+      ],
+      choices: [
+        ["Say hello, politely", "endWalker"],
+        ["Drop the stick and run past", "lost"]
+      ]
+    },
+    fox: {
+      mood: "chase",
+      title: "The best smell in the world",
+      text: [
+        "Belle rolls. She rolls on her back, then on her side, then on her back again, wriggling with joy. She has never smelt so powerfully of fox in all her life, and she could not be prouder.",
+        "From far off, on the wind, comes a very familiar voice. It does not sound pleased. It sounds more like it is holding its nose."
+      ],
+      choices: [
+        ["Trot towards the voice", "endSmelly"],
+        ["Hide in the bracken. Just in case", "lost"]
+      ]
+    },
+    lost: {
+      mood: "lost",
+      title: "The wood goes quiet",
+      text: [
+        "Belle has run a long way. She stops, panting. The squirrel is gone and the light has turned the colour of honey.",
+        "The wood is very big and very still. Her tummy rumbles. Her paws are sore. She would like very much to be on the sofa, with her head in Gosia's lap.",
+        "She has to find her way home. But how?"
+      ],
+      choices: [
+        ["Bark as loudly as she possibly can", "endBark"],
+        ["Put her nose to the ground and follow her best sense", "nose"],
+        ["Curl up in a hollow under a tree and rest", "endHollow"]
+      ]
+    },
+    nose: {
+      mood: "lost",
+      title: "A nose for it",
+      text: [
+        "A Vizsla's nose is a marvellous thing. Belle breathes in slowly. Squirrel, of course. Pigeon. A very old badger. Wet moss.",
+        "And then, two smells at once. One is a crumpled sausage roll wrapper, a few steps to the left, still very promising.",
+        "The other is faint, warm and sweet: hand cream, wool coat, and a hint of tea. It is Gosia's trail, curling away between the trees."
+      ],
+      choices: [
+        ["Follow the sausage roll", "endBin"],
+        ["Follow Gosia's trail", "endNose"]
+      ]
+    },
+
+    endGood: {
+      ending: true, mood: "home", name: "The very best girl",
+      title: "A very good, very patient girl",
+      text: [
+        "Belle waits. The squirrel gives up its dance, grabs its acorn and scampers up the log, looking offended.",
+        "\"Go on then, silly,\" Gosia laughs, and clips on the lead for the muddy bit. Belle leans against her leg all the way round the wood.",
+        "At the end there is a sausage for being the best behaved Vizsla in Hazel Wood. The squirrel watches from a branch and is, honestly, quite jealous."
+      ]
+    },
+    endWhistle: {
+      ending: true, mood: "home", name: "Straight back",
+      title: "Back to the whistle",
+      text: [
+        "Belle follows the whistle through the bracken and bursts out onto the path like a rocket. Gosia is standing there with her arms wide open.",
+        "\"There you are!\" she says, kneeling in the leaves. \"Oh, Belle. Good girl for coming back!\"",
+        "It is the proudest Belle has ever felt. She is given three treats, one for each time she nearly kept chasing."
+      ]
+    },
+    endWalker: {
+      ending: true, mood: "home", name: "A new friend",
+      title: "Biscuit and the red coat",
+      text: [
+        "Belle drops the stick politely at Biscuit's feet. Biscuit is so astonished that he forgets to bark.",
+        "The woman in the red coat crouches and reads the tag on Belle's collar. \"Well, aren't you a long way from home? Let's ring your mum.\"",
+        "Twenty minutes later, Gosia comes pelting along the stream with her scarf flying. Belle meets her halfway and leans against her knees. Biscuit gets the stick to keep. It seems fair."
+      ]
+    },
+    endSmelly: {
+      ending: true, mood: "home", name: "Smelly but home",
+      title: "What is that smell?",
+      text: [
+        "Belle trots proudly out of the bracken. Gosia stops. Gosia stares. Gosia takes one step back.",
+        "\"Belle. What... is... that... smell?\"",
+        "There is a hug anyway, held at arm's length, and the longest bath in Belle's life. The fox smell is gone by the evening. The story is told for years."
+      ]
+    },
+    endBark: {
+      ending: true, mood: "home", name: "A big bark",
+      title: "The loudest bark in the wood",
+      text: [
+        "Belle fills her lungs and barks. It rings through the trees, off the hill, over the stream and down the long, long path.",
+        "For a moment there is nothing. Then, very far away, a thin whistle. Then another, louder. Then a voice calling her name.",
+        "Belle barks again. Gosia comes crashing through the trees with her coat half off and her torch swinging, and reaches her in a rush. \"I knew you'd call. I knew it.\""
+      ]
+    },
+    endHollow: {
+      ending: true, mood: "dusk", name: "The hollow",
+      title: "A nap under the oak",
+      text: [
+        "Belle finds a hollow beneath the roots of an old oak, soft with leaves, and curls up with her nose on her paws. It is warm. It is quiet. She decides to close her eyes, only for a moment.",
+        "When she opens them, a torch is shining in her face, and Gosia is on her knees in the leaves, laughing and crying at the same time.",
+        "\"You clever girl. You stayed put.\" She carries Belle's tired head all the way home against her shoulder, or very nearly."
+      ]
+    },
+    endNose: {
+      ending: true, mood: "home", name: "The nose knows",
+      title: "Gosia's trail",
+      text: [
+        "Belle follows the faint scent, past the old badger sett, over the log, round the bramble patch, and out onto a wide gold path she knows at once.",
+        "At the far end stands Gosia with the flask in one hand and the other cupped round her mouth. \"BELLE!\"",
+        "Belle runs the whole way. It is the happiest run of her life. She does not once look at a squirrel."
+      ]
+    },
+    endBin: {
+      ending: true, mood: "home", name: "The sausage roll detour",
+      title: "The sausage roll",
+      text: [
+        "The wrapper leads to a crisp packet, which leads to a bag of sandwich crusts, which leads to a bin at the edge of the car park. Belle has no idea how she got there. She is delighted.",
+        "She is still sniffing at the bin when a familiar car door opens. Gosia gets out, very pale, then very relieved. \"I was just about to ring the rangers!\"",
+        "Belle has to give up the sausage roll. It is a lot to ask. She is given a different, cleaner one at home, so everyone ends up happy."
+      ]
+    }
+  };
+  var ENDINGS = ["endGood","endWhistle","endWalker","endSmelly","endBark","endHollow","endNose","endBin"];
+  var PAW = '<svg class="paw" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="16" rx="5.5" ry="4.5"/><ellipse cx="5" cy="10" rx="2.2" ry="3"/><ellipse cx="9.5" cy="5.5" rx="2.2" ry="3"/><ellipse cx="14.5" cy="5.5" rx="2.2" ry="3"/><ellipse cx="19" cy="10" rx="2.2" ry="3"/></svg>';
+
+  var body = document.getElementById("body");
+  var card = document.getElementById("card");
+  var found = document.getElementById("found");
+  var dots = document.getElementById("dots");
+  var history = [];
+  var seen = {};
+
+  try { seen = JSON.parse(localStorage.getItem("belle-endings") || "{}") || {}; } catch (e) { seen = {}; }
+
+  function saveSeen() { try { localStorage.setItem("belle-endings", JSON.stringify(seen)); } catch (e) {} }
+
+  function updateFooter() {
+    var n = 0, html = "";
+    ENDINGS.forEach(function (id) { var on = !!seen[id]; if (on) n++; html += '<i class="' + (on ? "on" : "") + '"></i>'; });
+    found.textContent = "Endings found: " + n + " of " + ENDINGS.length;
+    dots.innerHTML = html;
+  }
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  function render(id) {
+    var s = SCENES[id];
+    if (!s) { id = "start"; s = SCENES.start; history = []; }
+    card.setAttribute("data-mood", s.mood || "calm");
+    body.innerHTML = "";
+    var wrap = el("div", "fade");
+
+    if (s.ending) {
+      wrap.appendChild(el("span", "end-badge", "Ending: " + s.name));
+      if (!seen[id]) { seen[id] = true; saveSeen(); updateFooter(); }
+    }
+    wrap.appendChild(el("h2", "scene-title", s.title));
+
+    var t = el("div", "scene-text");
+    s.text.forEach(function (p) { var para = el("p"); para.innerHTML = p; t.appendChild(para); });
+    wrap.appendChild(t);
+
+    if (!s.ending) {
+      var c = el("div", "choices");
+      s.choices.forEach(function (ch, i) {
+        var b = el("button", "choice");
+        b.type = "button";
+        b.appendChild(el("span", "key", String(i + 1)));
+        b.appendChild(el("span", "", ch[0]));
+        b.addEventListener("click", function () { go(ch[1]); });
+        c.appendChild(b);
+      });
+      wrap.appendChild(c);
+    }
+
+    var actions = el("div", "actions");
+    if (s.ending) {
+      var again = el("button", "btn", "Play again");
+      again.type = "button";
+      again.addEventListener("click", function () { history = []; render("start"); });
+      actions.appendChild(again);
+    }
+    var back = el("button", "btn ghost", "Back one step");
+    back.type = "button";
+    back.disabled = history.length === 0;
+    back.addEventListener("click", function () { if (history.length) { render(history.pop()); } });
+    actions.appendChild(back);
+    if (!s.ending && history.length > 0) {
+      var restart = el("button", "btn ghost", "Start again");
+      restart.type = "button";
+      restart.addEventListener("click", function () { history = []; render("start"); });
+      actions.appendChild(restart);
+    }
+    wrap.appendChild(actions);
+
+    var trail = el("div", "trail");
+    trail.setAttribute("aria-label", "Steps taken: " + history.length);
+    var pawHtml = "";
+    for (var i = 0; i < history.length; i++) pawHtml += PAW;
+    trail.innerHTML = pawHtml;
+    wrap.appendChild(trail);
+
+    body.appendChild(wrap);
+    current = id;
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  var current = "start";
+  function go(id) { history.push(current); render(id); }
+
+  document.addEventListener("keydown", function (e) {
+    var n = parseInt(e.key, 10);
+    if (!isNaN(n) && n >= 1) {
+      var btns = body.querySelectorAll(".choice");
+      if (btns[n - 1]) btns[n - 1].click();
+    }
+  });
+
+  updateFooter();
+  render("start");
+})();
+</script>
+</body>
+</html>
